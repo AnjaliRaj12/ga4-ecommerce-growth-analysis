@@ -227,9 +227,7 @@ python export.py
 
 ![](images/divider.png)
 
-## 🙏 Acknowledgements
 
-- Built on the original GA4 funnel analysis project by **eloisehe**, with dashboard changes and deployment by Anjali Raj.
 - Dataset: Google's GA4 obfuscated e-commerce sample, flattened by [gizdevans](https://huggingface.co/datasets/gizdevans/ga4-bq-flattened-data).
 
 ![](images/divider.png)
