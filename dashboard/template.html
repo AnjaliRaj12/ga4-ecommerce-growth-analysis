@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GA4 Funnel &amp; Retention</title>
+<meta name="description" content="Funnel, cohort retention, channel attribution and RFM analysis of the Google Merchandise Store GA4 sample, with three ranked product recommendations.">
+<style>
+:root{color-scheme:light;--bg:#FAF6F1;--card:#FFFFFF;--line:#EEE5DC;--t:#24152F;--t2:#584A63;--a:#2E1A47;--b:#E4572E;--crit:#B23C18;--head:#2E1A47;--q0:#F2F8F7;--q1:#DCEFEB;--q2:#B7DED8;--q3:#7FC1B8;--q4:#17796F;--q5:#0A5049;--qt:#FFFFFF;--teal:#0F7C74;--gold:#E9A23B}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#150E1D;--card:#20162B;--line:#34263F;--t:#F4EEF8;--t2:#C9BDD2;--a:#C4A5EA;--b:#FF8562;--crit:#FFA68C;--head:#261539;--q0:#1C2029;--q1:#1B2D33;--q2:#1D4043;--q3:#23605C;--q4:#45A89E;--q5:#8AD6CC;--qt:#0D1B1A;--teal:#55B8AC;--gold:#E9B85E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:32px 16px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:17px;margin:0 0 4px;border-left:4px solid var(--b);padding-left:10px}
+h3{font-size:16px;margin:0 0 5px}
+p{margin:4px 0 12px}
+.s,footer{font-size:13px;color:var(--t2)}
+.hero{background:var(--head);color:#fff;margin:-32px calc(50% - 50vw) 0;padding:28px calc(50vw - 50%) 30px}
+.hero p,.hero .s{color:#DCD2EC}
+.hero button{float:right;margin-left:12px;font:inherit;font-size:13px;color:#fff;background:none;border:1px solid #ffffff55;border-radius:99px;padding:6px 12px;cursor:pointer}
+.hero button:hover{background:#ffffff16}
+#kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:20px}
+#kpis>div{background:#ffffff14;border:1px solid #ffffff1c;border-radius:10px;padding:12px;color:#C9BBDD;font-size:12px}
+#kpis b{display:block;color:#fff;font-size:22px;line-height:1.3;margin-bottom:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:13px;overflow-x:auto;box-shadow:0 1px 2px #2e1a470d,0 8px 24px #2e1a470a}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.row3>*{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--t2);text-decoration:none;font-size:13px}
+.row3 b{display:block;color:var(--t);font-size:22px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pair .card{min-width:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--t2);font-size:12px;font-weight:650}
+td.bar{width:48%;text-align:left}
+td.bar i{display:block;height:16px;min-width:3px;border-radius:0 4px 4px 0;background:var(--a)}
+td.bar i+i{margin-top:3px}
+i.o,td.bar i.o{background:var(--b)}
+.heat td,.heat th{text-align:center;border:2px solid var(--card);padding:7px 5px}
+.take{border-left:3px solid var(--teal);padding:3px 0 3px 10px;font-size:13px;margin:12px 0 0;color:var(--t)}
+.rank{color:var(--a);font-weight:700}
+.imp{float:right;text-align:right;margin-left:12px}
+.imp b{display:block;font-size:22px;color:var(--crit)}
+.exp{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12.5px;margin:8px 0 0;color:var(--t2)}
+.key i{display:inline-block;width:10px;height:10px;background:var(--teal);margin:0 6px 0 12px}
+.key i.o{background:var(--b)}
+.bl{display:flex;align-items:center;gap:8px;margin:2px 0}
+.bl i{flex:none;height:16px;border-radius:0 4px 4px 0;background:var(--a)}
+.bl i.o{background:var(--b)}
+.bl span{font-weight:650;font-size:12.5px;white-space:nowrap;color:var(--t)}
+td.bar .bl i{height:18px;margin:0}
+td.bar .bl span{font-size:12px}
+.tag{background:var(--b);color:#fff;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:700}
+#retseg td.bar i{background:var(--teal)}
+.heat td:nth-child(3),.heat th:nth-child(3){border-left:3px solid var(--b)}
+#device td,#device th{padding:7px 4px;font-size:12px}
+footer{margin-top:22px;padding:14px 2px;border-top:1px solid var(--line)}
+code{font-size:.92em}
+@media(max-width:820px){#kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:1fr}}
+@media(max-width:700px){.row3{grid-template-columns:1fr}td.bar{width:20%}}
+@media(max-width:520px){main{padding:24px 12px 48px}.hero{padding:24px 16px 24px}.hero h1{font-size:23px;padding-top:35px}.hero button{position:absolute;right:16px;margin-top:-2px}.card{padding:15px 12px}.pair td,.pair th{padding:6px 3px;font-size:11.5px}#kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.imp{float:none;text-align:left;margin:0 0 8px}.imp b{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<button type="button" id="themeToggle" aria-label="Toggle light and dark theme">Light / Dark</button>
+<h1>Where do shoppers drop off, and what should we fix first?</h1>
+<p>Funnel, cohort retention, channel attribution and RFM segmentation on Google's public GA4 e-commerce sample (Google Merchandise Store, event-level logs), ending in three product changes ranked by revenue impact, each with an experiment design.</p>
+<p class="s">Data: <code>bigquery-public-data.ga4_obfuscated_sample_ecommerce</code> · 2020-11-01 → 2021-01-31 · SQL in DuckDB</p>
+<div id="kpis"></div>
+</header>
+
+<section class="card">
+<h2>Recommendations, ranked by impact</h2>
+<p class="s">Estimated incremental orders and revenue over the same 92-day period if each change reaches its stated target. These are projections, not guaranteed results. Sizing assumptions are in <code>sql/05_opportunities.sql</code>.</p>
+<div id="recs"></div>
+<p class="take" id="recTake"></p>
+</section>
+
+<section class="card">
+<h2>Conversion funnel (users)</h2>
+<p class="s">Share of all visitors reaching each step. Labels show step-to-step conversion.</p>
+<div id="funnel"></div>
+<p class="take" id="funnelTake"></p>
+</section>
+
+<div class="pair">
+<section class="card">
+<h2>Session conversion by landing page</h2>
+<p class="s">Where a session starts and how often it ends in a purchase.</p>
+<div id="landing"></div>
+<p class="take" id="landingTake"></p>
+</section>
+<section class="card">
+<h2>Checkout steps by device</h2>
+<p class="s">Compare the checkout journey across desktop, mobile and tablet.</p>
+<div id="device"></div>
+<p class="take" id="devTake"></p>
+</section>
+</div>
+
+<section class="card">
+<h2>Weekly cohort retention</h2>
+<p class="s">Share of each first-visit cohort active N weeks later.</p>
+<table class="heat" id="heat"></table>
+<p class="take" id="retTake"></p>
+</section>
+
+<div class="pair">
+<section class="card">
+<h2>Who retains best?</h2>
+<p class="s">Returning in weeks 1–4, by first-touch channel (cohorts through 12/28).</p>
+<div id="retseg"></div>
+<p class="take" id="segTake"></p>
+</section>
+<section class="card">
+<h2>First-touch vs last-touch revenue</h2>
+<p class="s key"><i></i>First touch<i class="o"></i>Last touch</p>
+<div id="attr"></div>
+<p class="take" id="attrTake"></p>
+</section>
+</div>
+
+<section class="card">
+<h2>RFM segments of purchasers</h2>
+<p class="s">Recency, frequency and monetary quartiles (NTILE window functions) grouped buyers into six segments.</p>
+<div id="rfm"></div>
+<p class="take" id="rfmTake"></p>
+</section>
+
+<footer>
+<strong>Data-quality notes:</strong> <code>begin_checkout</code> and <code>add_shipping_info</code> fire together in this sample, so they're merged. <span id="dq"></span> Because of both, the funnel is an open funnel (whether a user reached a step) rather than a strictly ordered one. Obfuscated values like <code>&lt;Other&gt;</code> and <code>(data deleted)</code> come from Google's anonymization.
+</footer>
+</main>
+
+<script>
+const D = /*__DATA__*/null;
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const fmt=n=>n==null?'—':n.toLocaleString('en-US');
+const pct=(x,d=1)=>x==null?'—':(x*100).toFixed(d)+'%';
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const table=(head,rows,cls='')=>`<table class="${cls}"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>`;
+const tr=(cells,tip='')=>`<tr title="${esc(tip)}">${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+const bar=(v,max,o,label)=>`<div class="bl"><i class="${o?'o':''}" style="width:${Math.max(0,Math.min(100,max?100*v/max:0))}%"></i><span>${label}</span></div>`;
+const barRow=(name,bars,vals,tip)=>`<tr title="${esc(tip)}"><td>${esc(name)}</td><td class="bar">${bars}</td>${vals.map(v=>`<td>${v}</td>`).join('')}</tr>`;
+
+if(!D){document.body.innerHTML='<main><section class="card"><h2>Dashboard data not found</h2><p>Run <code>py export.py</code> to generate dashboard/index.html with the data embedded.</p></section></main>';}
+else {
+const H=D.headline,F=D.funnel,E=D.experiments;
+$('#kpis').innerHTML=[[fmt(H.events),'events'],[fmt(H.users),'users'],[fmt(H.sessions),'sessions'],[fmt(H.orders),'orders'],[usd(H.revenue),'revenue'],[pct(H.session_cvr,2),'session conversion']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('');
+$('#dq').textContent=`${pct(H.buyers_without_cart_event,0)} of buyers have no add_to_cart event, so cart events are under-collected.`;
+
+$('#themeToggle').addEventListener('click',()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';});
+
+const copy={
+'Checkout':['checkout','The biggest leak inside checkout: about 4 in 10 sessions that start checkout never reach payment. The pattern appears across desktop, mobile and tablet. Test guest checkout and express payment options on the first checkout form.',e=>`<b>A/B test:</b> randomize sessions at <code>begin_checkout</code>. Primary metric: checkout-to-payment rate (${pct(e.baseline)} baseline; MDE +3 percentage points; sizing assumes +5 percentage points). Guardrails: order value and refund rate. <b>${fmt(e.n_per_arm)}</b> sessions per arm, or about <b>${e.days} days</b> at this sample's traffic. The full store has far more traffic.`],
+'Category':['category','Category pages bring in 30% of sessions but convert at about half the home-page rate. Sessions that use search convert 3.4× better, but this is a correlation, not proof that search causes the lift. Test a search bar and a best-sellers row near the top of category pages.',e=>`<b>A/B test:</b> randomize users landing on a category page. Primary metric: session conversion (${pct(e.baseline,2)} → ${pct(e.target,2)}). Secondary metrics: product-view rate and search usage. <b>${fmt(e.n_per_arm)}</b> sessions per arm, or about <b>${e.days} days</b>.`],
+'Post-purchase':['repeat','About 12% of buyers purchase again, and repeat buyers account for about 25% of revenue. Test a day-7 “complete the set” email featuring products related to the first order.',e=>`<b>Holdout test:</b> randomly split new one-time buyers 50/50 into email and no-email groups. Primary metric: repeat-purchase rate (${pct(e.baseline)} → ${pct(e.target)}). Guardrail: unsubscribe rate. <b>${fmt(e.n_per_arm)}</b> buyers per arm, or about <b>${e.days} days</b> of enrollment at this sample's volume. The full store has far more buyers.`]
+};
+$('#recs').innerHTML=D.opportunities.map((o,i)=>{const key=Object.keys(copy).find(k=>o.fix.startsWith(k));if(!key)return '';const[k,why,exp]=copy[key];return `<div class="card" style="border-top:4px solid ${i===0?'var(--b)':i===1?'var(--teal)':'var(--gold)'};box-shadow:none"><div class="imp"><b>+${usd(o.extra_revenue)}</b><span class="s">+${fmt(o.extra_orders)} orders / 92 days</span></div><h3><span class="rank">${i+1}.</span> ${esc(o.fix)}</h3><p class="s">${why}</p><p class="s"><b>Lever:</b> ${esc(o.lever)}</p><p class="exp">${exp(E[k])}</p></div>`}).join('');
+
+const low=F.slice(1).reduce((a,s)=>s.step_conversion<a.step_conversion?s:a);
+$('#funnel').innerHTML=table(['Step','Users · share of visitors','Moved on from previous step'],F.map((x,i)=>barRow(x.step.slice(2),bar(x.users,F[0].users,i===4,`${fmt(x.users)} · ${pct(x.overall_conversion)}`),[x.step_conversion==null?'':(i===4?'<span class="tag">Fix first</span> ':'')+(x===low||i===4?`<b style="color:var(--crit)">${pct(x.step_conversion)}</b>`:pct(x.step_conversion))],x.users_lost==null?'':fmt(x.users_lost)+' lost from previous step')));
+const viewStep=F[1],checkoutStep=F[4];
+$('#funnelTake').innerHTML=`The largest absolute loss is at the top: <b>${pct(1-viewStep.step_conversion,0)}</b> of visitors never open a product page. Inside checkout, the leak is <b>checkout → payment</b>: ${fmt(checkoutStep.users_lost)} users (${pct(1-checkoutStep.step_conversion,0)}) do not reach payment. This is a useful place to test improvements because these shoppers have already started checkout. <br><b>Why fix this first?</b> These shoppers are closer to buying. Add-to-cart events are under-collected, so that step is less reliable.`;
+
+const L=D.landing,S=D.search,max=Math.max(...L.map(d=>d.session_cvr)),cat=L.find(d=>d.landing_type==='category page');
+$('#landing').innerHTML=table(['Landing page','Session conversion','Share of sessions'],L.map(d=>barRow(d.landing_type,bar(d.session_cvr,max,d===cat,pct(d.session_cvr,2)),[pct(d.share,0)],`${fmt(d.sessions)} sessions, product-view rate ${pct(d.view_item_rate)}, ${fmt(d.avg_pageviews)} pages per session`)));
+$('#landingTake').innerHTML=`Category pages account for ${pct(cat.share,0)} of sessions and convert at about half the home-page rate. Sessions using search convert at <b>${pct(S[1].session_cvr,1)}</b> vs ${pct(S[0].session_cvr,1)} for sessions not using search; only ${pct(S[1].share,1)} of sessions use search. This is an observed association, not proof of cause.`;
+
+$('#device').innerHTML=table(['Device','Sessions','View → checkout','Checkout → payment','Payment → purchase','CVR'],D.funnel_by_device.map(d=>tr([esc(d.device),fmt(d.sessions),pct(d.view_to_checkout),`<b>${pct(d.checkout_to_payment)}</b>`,pct(d.payment_to_purchase),pct(d.session_cvr,2)])));
+const c2p=D.funnel_by_device.map(d=>d.checkout_to_payment),lo=Math.min(...c2p),hi=Math.max(...c2p);
+$('#devTake').innerHTML=`Across devices, ${pct(lo,0)}–${pct(hi,0)} of checkout sessions reach payment. The similar pattern suggests the checkout flow is worth testing across devices, rather than focusing only on mobile.`;
+
+const R=D.retention,W=[1,2,3,4,5,6,7,8],seq=v=>[.01,.02,.03,.05,.08].filter(t=>v>=t).length;
+$('#heat').innerHTML=`<tr><th>Cohort (week of)</th><th>Users</th>${W.map(w=>`<th>W${w}</th>`).join('')}</tr>`+[...new Set(R.map(r=>r.cohort_wk))].map(c=>{const get=w=>R.find(r=>r.cohort_wk===c&&r.week_n===w);const base=get(0);return `<tr><td>${c.slice(5)}</td><td>${fmt(base?.users)}</td>${W.map(w=>{const r=get(w);if(!r)return'<td></td>';const q=seq(r.retention);return `<td style="background:var(--q${q});color:${q>=4?'var(--qt)':'var(--t)'}">${pct(r.retention)}</td>`}).join('')}</tr>`}).join('');
+const avg=a=>a.length?a.reduce((s,r)=>s+r.retention,0)/a.length:0,w1=R.filter(r=>r.week_n===1);
+$('#retTake').innerHTML=`Week-1 retention averages <b>${pct(avg(w1.filter(r=>r.cohort_wk<'2020-11-30')))}</b> for the selected November cohorts and <b>${pct(avg(w1.filter(r=>r.cohort_wk>='2020-12-07'&&r.cohort_wk<='2020-12-28')))}</b> for the selected December cohorts. Retention is lower in the selected December cohorts, but this data does not establish why. Holiday shopping is one possible explanation, not a proven cause.`;
+
+const C=D.retention_by_segment.filter(d=>d.dim==='channel').sort((a,b)=>b.w1_4-a.w1_4);
+$('#retseg').innerHTML=table(['Channel','Came back in weeks 1–4'],C.map(d=>barRow(d.segment,bar(d.w1_4,C[0]?.w1_4||1,false,pct(d.w1_4)),[],`${fmt(d.users)} new users, week 1 ${pct(d.w1)}`)));
+const last=C[C.length-1];
+$('#segTake').innerHTML=`<b>${esc(C[0]?.segment||'Top channel')}</b> visitors return most (${pct(C[0]?.w1_4)}), while <b>${esc(last?.segment||'Lowest channel')}</b> return least (${pct(last?.w1_4)}). This is an association by first-touch channel, not proof that the channel caused the difference.`;
+
+const A=D.attribution,am=Math.max(...A.flatMap(d=>[d.first_touch_revenue,d.last_touch_revenue])),k=v=>'$'+Math.round(v/1000)+'k';
+$('#attr').innerHTML=table(['Channel','Revenue','Last / first'],A.map(d=>barRow(d.medium,bar(d.first_touch_revenue,am,false,k(d.first_touch_revenue))+bar(d.last_touch_revenue,am,true,k(d.last_touch_revenue)),[(d.first_touch_revenue?(d.last_touch_revenue/d.first_touch_revenue).toFixed(1)+'×':'—')],`Orders: first touch ${fmt(d.first_touch_orders)}, last touch ${fmt(d.last_touch_orders)}`)));
+const ref=A.find(d=>d.medium==='referral');
+if(ref&&ref.first_touch_revenue)$('#attrTake').innerHTML=`Last-touch attribution gives referral <b>${(ref.last_touch_revenue/ref.first_touch_revenue).toFixed(1)}×</b> its first-touch revenue credit, while organic search receives less credit under last-touch. This shows how channel credit changes by attribution model; it does not prove the exact path each shopper took.`;
+
+const M=D.rfm,ch=M.find(d=>d.segment==='Champions'),largest=[...M].sort((a,b)=>b.users-a.users)[0],topRevenue=[...M].sort((a,b)=>b.revenue-a.revenue)[0];
+$('#rfm').innerHTML=table(['Segment','Buyers','% buyers','Revenue','% revenue','Avg $','Avg orders','Days since last'],M.map(d=>tr([esc(d.segment),fmt(d.users),pct(d.share_users),usd(d.revenue),pct(d.share_revenue),usd(d.avg_revenue),d.avg_orders,d.avg_recency_days])));
+if(ch)$('#rfmTake').innerHTML=`Champions are ${pct(ch.share_users)} of buyers and ${pct(ch.share_revenue)} of revenue. <b>${esc(largest.segment)}</b> is the largest segment by buyer count (${fmt(largest.users)} buyers). <b>${esc(topRevenue.segment)}</b> contributes the most segment revenue (${usd(topRevenue.revenue)}). Lapsed big spenders are also a useful win-back audience because they previously spent more but have not purchased recently.`;
+
+$('#recTake').textContent='The revenue and order figures are estimates if each change reaches its stated target. They are not guaranteed results; an experiment is needed to measure the actual impact.';
+}
+</script>
+</body>
+</html>
