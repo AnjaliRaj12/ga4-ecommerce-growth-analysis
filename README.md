@@ -227,11 +227,6 @@ python export.py
 
 ![](images/divider.png)
 
-
-- Dataset: Google's GA4 obfuscated e-commerce sample, flattened by [gizdevans](https://huggingface.co/datasets/gizdevans/ga4-bq-flattened-data).
-
-![](images/divider.png)
-
 <div align="center">
 
 ## 👩‍💻 Author
